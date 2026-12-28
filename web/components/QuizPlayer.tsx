@@ -663,6 +663,8 @@ function ResultScreen({
       {finalResult && (
         <ChallengeButton
           shareTitle={quiz.title}
+          points={finalResult.points}
+          seconds={finalResult.timeSeconds}
           buildUrl={(name) => {
             const url = new URL(window.location.origin + `/quiz/${quiz.slug}`);
             const indices = roundQuestions.map((q) => quiz.questions.indexOf(q));

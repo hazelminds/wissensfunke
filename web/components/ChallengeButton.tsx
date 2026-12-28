@@ -1,25 +1,40 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Swords } from "lucide-react";
+import { useActionState, useState } from "react";
+import { Check, Mail, Swords } from "lucide-react";
+import { sendChallengeEmailAction, type ChallengeEmailState } from "@/lib/actions/challenge";
+
+const initialEmailState: ChallengeEmailState = { status: "idle" };
 
 /**
  * "Freund herausfordern" -- baut den Link mit dem optional eingegebenen
  * Namen, öffnet bevorzugt den nativen Teilen-Dialog (WhatsApp/Mail/Nachrichten
  * je nach Gerät), fällt ohne `navigator.share` (z. B. Desktop) auf Kopieren
  * in die Zwischenablage zurück. Kein Konto nötig, um selbst zu challengen.
+ *
+ * Zusätzlich: direkter E-Mail-Versand über unseren eigenen Account (Brevo) --
+ * bewusst nur für eingeloggte Nutzer:innen (serverseitig geprüft in
+ * sendChallengeEmailAction), damit niemand unseren Account/unsere Domain für
+ * wahllosen Massenversand missbrauchen kann. Der Link-Teilen-Button oben
+ * bleibt für alle (auch Gäste) offen, der ist rein clientseitig.
  */
 export function ChallengeButton({
   buildUrl,
   shareTitle,
   buildShareText,
+  points,
+  seconds,
 }: {
   buildUrl: (name: string) => string;
   shareTitle: string;
   buildShareText: (name: string) => string;
+  points: number;
+  seconds: number;
 }) {
   const [name, setName] = useState("");
   const [copied, setCopied] = useState(false);
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [emailState, emailAction, emailPending] = useActionState(sendChallengeEmailAction, initialEmailState);
 
   async function challenge() {
     const trimmedName = name.trim();
@@ -62,6 +77,49 @@ export function ChallengeButton({
         {copied ? <Check className="h-4 w-4" /> : <Swords className="h-4 w-4" />}
         {copied ? "Link kopiert!" : "Freund herausfordern"}
       </button>
+
+      {emailState.status !== "sent" && (
+        <button
+          onClick={() => setShowEmailForm((v) => !v)}
+          className="text-[12px] font-semibold text-muted hover:text-ink"
+        >
+          oder per E-Mail herausfordern
+        </button>
+      )}
+
+      {showEmailForm && emailState.status !== "sent" && (
+        <form action={emailAction} className="flex w-full max-w-[220px] flex-col items-center gap-2">
+          <input type="hidden" name="fromName" value={name} />
+          <input type="hidden" name="gameTitle" value={shareTitle} />
+          <input type="hidden" name="url" value={buildUrl(name.trim())} />
+          <input type="hidden" name="points" value={points} />
+          <input type="hidden" name="seconds" value={seconds} />
+          <input
+            type="email"
+            name="toEmail"
+            required
+            placeholder="E-Mail deines Freundes"
+            className="hairline w-full rounded-full bg-surface px-4 py-2 text-center text-sm text-ink outline-none placeholder:text-muted"
+          />
+          {emailState.status === "error" && (
+            <p className="text-center text-[12px] font-semibold text-red-dark">{emailState.message}</p>
+          )}
+          <button
+            type="submit"
+            disabled={emailPending}
+            className="hairline inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface disabled:opacity-60"
+          >
+            <Mail className="h-4 w-4" />
+            {emailPending ? "Sende …" : "Per E-Mail senden"}
+          </button>
+        </form>
+      )}
+
+      {emailState.status === "sent" && (
+        <p className="text-center text-[12px] font-semibold text-green-dark">
+          📬 Herausforderung an {emailState.message} verschickt!
+        </p>
+      )}
     </div>
   );
 }

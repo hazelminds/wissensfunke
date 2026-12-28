@@ -343,6 +343,8 @@ export function Timeline({
         <div className="mt-5">
           <ChallengeButton
             shareTitle={title}
+            points={finalResult.points}
+            seconds={finalResult.seconds}
             buildUrl={(name) => {
               const url = new URL(window.location.origin + `/quiz/${slug}`);
               if (name) url.searchParams.set("name", name);

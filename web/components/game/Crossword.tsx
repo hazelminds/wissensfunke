@@ -404,6 +404,8 @@ export function Crossword({
       {solved && result && (
         <ChallengeButton
           shareTitle={title}
+          points={result.points}
+          seconds={result.seconds}
           buildUrl={(name) => {
             const url = new URL(window.location.origin + `/quiz/${slug}`);
             url.searchParams.set("challenge", puzzle.id);
