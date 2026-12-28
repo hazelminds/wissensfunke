@@ -61,16 +61,26 @@ export function ChallengeButton({
     }
   }
 
+  const nameInput = (
+    <input
+      value={name}
+      onChange={(e) => setName(e.target.value)}
+      placeholder={showEmailForm ? "Dein Name (nötig für E-Mail)" : "Dein Name (optional)"}
+      required={showEmailForm}
+      maxLength={24}
+      className="hairline w-full max-w-[220px] rounded-full bg-surface px-4 py-2 text-center text-sm text-ink outline-none placeholder:text-muted"
+    />
+  );
+
   return (
     <div className="flex flex-col items-center gap-2.5">
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder={showEmailForm ? "Dein Name (nötig für E-Mail)" : "Dein Name (optional)"}
-        required={showEmailForm}
-        maxLength={24}
-        className="hairline w-full max-w-[220px] rounded-full bg-surface px-4 py-2 text-center text-sm text-ink outline-none placeholder:text-muted"
-      />
+      {/* Name-Feld sitzt hier oben nur, solange die E-Mail-Variante NICHT
+          aufgeklappt ist -- sobald sie's ist, zieht es direkt in den
+          E-Mail-Block um (siehe unten), statt optisch am "Freund
+          herausfordern"-Button darüber zu hängen, mit dem es nichts zu tun
+          hat (Tania hat das Feld sonst selbst übersehen). */}
+      {!showEmailForm && nameInput}
+
       <button
         onClick={challenge}
         className="hairline inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface"
@@ -89,12 +99,16 @@ export function ChallengeButton({
       )}
 
       {showEmailForm && emailState.status !== "sent" && (
-        <form action={emailAction} className="flex w-full max-w-[220px] flex-col items-center gap-2">
+        <form
+          action={emailAction}
+          className="hairline flex w-full max-w-[220px] flex-col items-center gap-2 rounded-2xl bg-surface/60 p-3"
+        >
           <input type="hidden" name="fromName" value={name} />
           <input type="hidden" name="gameTitle" value={shareTitle} />
           <input type="hidden" name="url" value={buildUrl(name.trim())} />
           <input type="hidden" name="points" value={points} />
           <input type="hidden" name="seconds" value={seconds} />
+          {nameInput}
           <input
             type="email"
             name="toEmail"
