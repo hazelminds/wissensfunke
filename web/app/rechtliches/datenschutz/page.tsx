@@ -33,10 +33,24 @@ export default function DatenschutzPage() {
         </p>
         <h3>b) Bei Registrierung/Login</h3>
         <p>
-          Für den Login per Magic-Link verarbeiten wir deine E-Mail-Adresse sowie technische
-          Session-Daten (Cookies zur Anmeldeverwaltung). Eine Registrierung über Social-Login-
-          Anbieter (z. B. Google, Apple) bieten wir nicht an. Rechtsgrundlage: Art. 6 Abs. 1 lit. b
-          DSGVO (Erfüllung des Nutzungsvertrags).
+          Für den Login per Magic-Link oder die Registrierung per Passwort verarbeiten wir deine
+          E-Mail-Adresse sowie technische Session-Daten (Cookies zur Anmeldeverwaltung). Der
+          Versand dieser Mails läuft über unseren E-Mail-Dienstleister Brevo (siehe Abschnitt 4).
+          Eine Registrierung über Social-Login-Anbieter (z. B. Google, Apple) bieten wir nicht an.
+          Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Erfüllung des Nutzungsvertrags).
+        </p>
+        <h3>h) Freund:innen per E-Mail herausfordern</h3>
+        <p>
+          Gibst du über die Funktion „Freund herausfordern&quot; die E-Mail-Adresse einer anderen
+          Person ein, verarbeiten wir diese E-Mail-Adresse sowie den von dir angegebenen Namen, um
+          in deinem Auftrag eine einmalige Einladungs-Mail mit deinem erzielten Ergebnis zu
+          verschicken. Nimmt die eingeladene Person die Herausforderung an, verarbeiten wir
+          zusätzlich deren erzieltes Ergebnis, um dich per E-Mail darüber zu benachrichtigen. Die
+          E-Mail-Adresse der eingeladenen Person wird ausschließlich zu diesem Zweck verwendet,
+          nicht für eigene Werbezwecke genutzt und außer an unseren E-Mail-Dienstleister Brevo
+          (siehe Abschnitt 4) nicht weitergegeben. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO
+          (berechtigtes Interesse an der von dir gewünschten Einladungsfunktion) -- die eingeladene
+          Person kann der weiteren Verarbeitung jederzeit widersprechen (info@noggl.games).
         </p>
         <h3>c) Spielstand/Streak</h3>
         <p>
@@ -97,9 +111,9 @@ export default function DatenschutzPage() {
           kannst diese Einwilligung jederzeit widerrufen — über den Abmeldelink in jeder E-Mail
           oder formlos an uns. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung).{" "}
           <Placeholder>
-            Funktion ist angekündigt, technisch aber noch nicht umgesetzt -- vor Livegang den
-            eingesetzten Versanddienstleister (voraussichtlich Brevo) unten bei den
-            Dienstleistern ergänzen und Opt-in/Abmeldelogik hier nachschärfen.
+            Funktion ist angekündigt, technisch aber noch nicht umgesetzt -- der Versanddienstleister
+            (Brevo) ist unten bei den Dienstleistern bereits für andere E-Mail-Zwecke gelistet,
+            vor Livegang dieser Funktion hier nur noch Opt-in/Abmeldelogik nachschärfen.
           </Placeholder>
         </p>
       </section>
@@ -133,10 +147,12 @@ export default function DatenschutzPage() {
             .
           </li>
           <li>
-            <strong>E-Mail-Versand</strong> (Newsletter/Erinnerungen) —{" "}
+            <strong>Brevo (Sendinblue Technologies SAS)</strong> (E-Mail-Versand: Login-/
+            Registrierungs-Mails, Herausforderungs-Einladungen) —{" "}
             <Placeholder>
-              ZU ERGÄNZEN, sobald technisch angebunden (voraussichtlich Brevo): Name, Sitz,
-              Datenschutzhinweis verlinken, AVV/Auftragsverarbeitung prüfen
+              ZU BESTÄTIGEN: Sitz/Serverstandort des konkreten Brevo-Vertragsmodells,
+              Standardvertragsklauseln (SCC) bei Drittlandtransfer referenzieren,
+              Auftragsverarbeitungsvertrag (AVV) abschließen und hier referenzieren
             </Placeholder>
             .
           </li>

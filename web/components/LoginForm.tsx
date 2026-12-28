@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signInWithMagicLink, type MagicLinkState } from "@/lib/actions/auth";
 
@@ -40,7 +41,15 @@ export function LoginForm() {
       </button>
       <p className="text-center text-[12px] text-muted">
         Kein Passwort nötig — wir schicken dir einen Login-Link per E-Mail. Noch kein Konto? Wird beim
-        ersten Mal automatisch für dich angelegt.
+        ersten Mal automatisch für dich angelegt. Damit akzeptierst du unsere{" "}
+        <Link href="/rechtliches/agb" className="underline">
+          AGB
+        </Link>{" "}
+        und unsere{" "}
+        <Link href="/rechtliches/datenschutz" className="underline">
+          Datenschutzerklärung
+        </Link>
+        .
       </p>
     </form>
   );

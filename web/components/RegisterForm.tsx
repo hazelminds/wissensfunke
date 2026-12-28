@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signUpWithPassword, type RegisterState } from "@/lib/actions/auth";
 
@@ -64,6 +65,17 @@ export function RegisterForm() {
       >
         {pending ? "Legt Konto an …" : "Konto anlegen"}
       </button>
+      <p className="text-center text-[12px] text-muted">
+        Mit dem Anlegen eines Kontos akzeptierst du unsere{" "}
+        <Link href="/rechtliches/agb" className="underline">
+          AGB
+        </Link>{" "}
+        und unsere{" "}
+        <Link href="/rechtliches/datenschutz" className="underline">
+          Datenschutzerklärung
+        </Link>
+        .
+      </p>
     </form>
   );
 }
