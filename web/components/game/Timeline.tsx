@@ -48,6 +48,7 @@ export function Timeline({
   challenge,
   plusActive = false,
   incomingChallengeId,
+  isGuest = false,
 }: {
   slug: string;
   title: string;
@@ -56,6 +57,7 @@ export function Timeline({
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
   incomingChallengeId?: string;
+  isGuest?: boolean;
 }) {
   const [round, setRound] = useState(() => generateRound(difficulty));
   // Aufsteigend sortiert (ältestes zuerst) -- Darstellung dreht das für die
@@ -337,6 +339,7 @@ export function Timeline({
             opponentName={challenge.name}
             opponentPoints={challenge.points}
             opponentSeconds={challenge.seconds}
+            showAccountCta={isGuest}
           />
         </div>
       )}

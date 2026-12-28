@@ -201,6 +201,7 @@ async function QuizContent({
     sharedName && challengePts && challengeZeit && Number.isFinite(Number(challengePts)) && Number.isFinite(Number(challengeZeit))
       ? { name: sharedName, points: Number(challengePts), seconds: Number(challengeZeit) }
       : null;
+  const isGuest = !user;
 
   if (game.variant === "sliding") {
     return (
@@ -213,6 +214,7 @@ async function QuizContent({
           challenge={challengeInfo}
           plusActive={plusActive}
           incomingChallengeId={incomingChallengeId}
+          isGuest={isGuest}
         />
       </DailyCapGate>
     );
@@ -229,6 +231,7 @@ async function QuizContent({
           challenge={challengeInfo}
           plusActive={plusActive}
           incomingChallengeId={incomingChallengeId}
+          isGuest={isGuest}
         />
       </DailyCapGate>
     );
@@ -245,6 +248,7 @@ async function QuizContent({
           challenge={challengeInfo}
           plusActive={plusActive}
           incomingChallengeId={incomingChallengeId}
+          isGuest={isGuest}
         />
       </DailyCapGate>
     );
@@ -261,6 +265,7 @@ async function QuizContent({
           challenge={challengeInfo}
           plusActive={plusActive}
           incomingChallengeId={incomingChallengeId}
+          isGuest={isGuest}
         />
       </DailyCapGate>
     );
@@ -277,6 +282,7 @@ async function QuizContent({
           challenge={challengeInfo}
           plusActive={plusActive}
           incomingChallengeId={incomingChallengeId}
+          isGuest={isGuest}
         />
       </DailyCapGate>
     );
@@ -293,6 +299,7 @@ async function QuizContent({
           challenge={challengeInfo}
           plusActive={plusActive}
           incomingChallengeId={incomingChallengeId}
+          isGuest={isGuest}
         />
       </DailyCapGate>
     );
@@ -336,6 +343,7 @@ async function QuizContent({
           challenge={challengedPuzzle ? challengeInfo : null}
           plusActive={plusActive}
           incomingChallengeId={incomingChallengeId}
+          isGuest={isGuest}
         />
       </DailyCapGate>
     );
@@ -442,6 +450,7 @@ async function QuizContent({
           challenge={challengeQuestionIndices ? challengeInfo : null}
           challengeQuestionIndices={challengeQuestionIndices}
           incomingChallengeId={incomingChallengeId}
+          isGuest={isGuest}
         />
       </DailyCapGate>
     );

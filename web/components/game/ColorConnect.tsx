@@ -111,6 +111,7 @@ export function ColorConnect({
   challenge,
   plusActive = false,
   incomingChallengeId,
+  isGuest = false,
 }: {
   slug: string;
   title: string;
@@ -119,6 +120,7 @@ export function ColorConnect({
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
   incomingChallengeId?: string;
+  isGuest?: boolean;
 }) {
   const [puzzle, setPuzzle] = useState(() => generatePuzzle(difficulty));
   const [paths, setPaths] = useState<number[][]>(() => puzzle.dots.map(() => []));
@@ -406,6 +408,7 @@ export function ColorConnect({
             opponentName={challenge.name}
             opponentPoints={challenge.points}
             opponentSeconds={challenge.seconds}
+            showAccountCta={isGuest}
           />
         </div>
       )}

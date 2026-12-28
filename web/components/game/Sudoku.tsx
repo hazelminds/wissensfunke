@@ -55,6 +55,7 @@ export function Sudoku({
   challenge,
   plusActive = false,
   incomingChallengeId,
+  isGuest = false,
 }: {
   slug: string;
   title: string;
@@ -63,6 +64,7 @@ export function Sudoku({
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
   incomingChallengeId?: string;
+  isGuest?: boolean;
 }) {
   const [puzzle, setPuzzle] = useState<SudokuPuzzle>(() => generatePuzzle(difficulty));
   const [grid, setGrid] = useState<number[]>(() => puzzle.puzzle.slice());
@@ -262,6 +264,7 @@ export function Sudoku({
             opponentName={challenge.name}
             opponentPoints={challenge.points}
             opponentSeconds={challenge.seconds}
+            showAccountCta={isGuest}
           />
         </div>
       )}

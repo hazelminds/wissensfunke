@@ -79,6 +79,7 @@ export function ColorSort({
   challenge,
   plusActive = false,
   incomingChallengeId,
+  isGuest = false,
 }: {
   slug: string;
   title: string;
@@ -87,6 +88,7 @@ export function ColorSort({
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
   incomingChallengeId?: string;
+  isGuest?: boolean;
 }) {
   const [puzzle, setPuzzle] = useState<ColorSortPuzzle>(() => generatePuzzle(difficulty));
   const [tubes, setTubes] = useState<number[][]>(() => puzzle.tubes.map((t) => t.slice()));
@@ -318,6 +320,7 @@ export function ColorSort({
             opponentName={challenge.name}
             opponentPoints={challenge.points}
             opponentSeconds={challenge.seconds}
+            showAccountCta={isGuest}
           />
         </div>
       )}

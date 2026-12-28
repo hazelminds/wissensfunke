@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Swords } from "lucide-react";
 import { formatTimeLabel } from "@/lib/formatTime";
 
@@ -22,12 +23,18 @@ export function ChallengeCompare({
   opponentName,
   opponentPoints,
   opponentSeconds,
+  showAccountCta = false,
 }: {
   myPoints: number;
   mySeconds: number;
   opponentName: string;
   opponentPoints: number;
   opponentSeconds: number;
+  /** True, wenn diese Runde über einen Challenge-Link gespielt wurde UND die
+   * spielende Person (noch) kein eigenes Konto hat -- genau der Moment, in
+   * dem "leg dir ein Konto an" am meisten Sinn ergibt: mitten im Erlebnis,
+   * nicht erst in der Einladungs-Mail vorher. */
+  showAccountCta?: boolean;
 }) {
   const verdict =
     myPoints > opponentPoints
@@ -53,6 +60,14 @@ export function ChallengeCompare({
           <span className="text-xs">{formatTimeLabel(opponentSeconds)}</span>
         </span>
       </div>
+      {showAccountCta && (
+        <Link
+          href="/registrieren"
+          className="rounded-full bg-primary px-4 py-2.5 text-center text-[13px] font-semibold text-white transition hover:opacity-90"
+        >
+          🎉 Leg dir jetzt ein Konto an, um dein Ergebnis zu speichern und selbst Freunde herauszufordern
+        </Link>
+      )}
     </div>
   );
 }

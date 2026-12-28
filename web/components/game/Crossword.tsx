@@ -53,6 +53,7 @@ export function Crossword({
   challenge,
   plusActive = false,
   incomingChallengeId,
+  isGuest = false,
 }: {
   slug: string;
   title: string;
@@ -61,6 +62,7 @@ export function Crossword({
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
   incomingChallengeId?: string;
+  isGuest?: boolean;
 }) {
   const index = useMemo(() => buildIndex(puzzle), [puzzle]);
   // Feste 22px passen fürs 13x13-Leicht-Raster auf ein Mobil-Display, aber
@@ -297,6 +299,7 @@ export function Crossword({
           opponentName={challenge.name}
           opponentPoints={challenge.points}
           opponentSeconds={challenge.seconds}
+          showAccountCta={isGuest}
         />
       )}
 

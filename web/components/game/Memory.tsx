@@ -43,6 +43,7 @@ export function Memory({
   challenge,
   plusActive = false,
   incomingChallengeId,
+  isGuest = false,
 }: {
   slug: string;
   title: string;
@@ -51,6 +52,7 @@ export function Memory({
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
   incomingChallengeId?: string;
+  isGuest?: boolean;
 }) {
   // Leer starten statt mit generateMemoryBoard() zu initialisieren: die Mischung
   // ist zufällig, würde also bei SSR und Hydration je einmal unterschiedlich
@@ -304,6 +306,7 @@ export function Memory({
             opponentName={challenge.name}
             opponentPoints={challenge.points}
             opponentSeconds={challenge.seconds}
+            showAccountCta={isGuest}
           />
         </div>
       )}

@@ -43,6 +43,7 @@ export function QuizPlayer({
   challenge,
   challengeQuestionIndices,
   incomingChallengeId,
+  isGuest = false,
 }: {
   quiz: QuizDefinition;
   initiallyUnlocked: boolean;
@@ -58,6 +59,7 @@ export function QuizPlayer({
    * nur für die allererste Runde nach dem Landen über den Link relevant. */
   challengeQuestionIndices?: number[] | null;
   incomingChallengeId?: string;
+  isGuest?: boolean;
 }) {
   const [screen, setScreen] = useState<Screen>("start");
   const [current, setCurrent] = useState(0);
@@ -264,6 +266,7 @@ export function QuizPlayer({
       plusActive={plusActive}
       challenge={challenge}
       finalResult={finalResult}
+      isGuest={isGuest}
     />
   );
 }
@@ -478,6 +481,7 @@ function ResultScreen({
   plusActive,
   challenge,
   finalResult,
+  isGuest = false,
 }: {
   quiz: QuizDefinition;
   score: number;
@@ -493,6 +497,7 @@ function ResultScreen({
   plusActive: boolean;
   challenge?: ChallengeInfo | null;
   finalResult: { points: number; timeSeconds: number } | null;
+  isGuest?: boolean;
 }) {
   const [showUnlockChoice, setShowUnlockChoice] = useState(false);
   const rank = rankFor(quiz, score, roundLength);
@@ -659,6 +664,7 @@ function ResultScreen({
           opponentName={challenge.name}
           opponentPoints={challenge.points}
           opponentSeconds={challenge.seconds}
+          showAccountCta={isGuest}
         />
       )}
 

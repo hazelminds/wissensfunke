@@ -126,6 +126,7 @@ export function SlidingPuzzle({
   challenge,
   plusActive = false,
   incomingChallengeId,
+  isGuest = false,
 }: {
   slug: string;
   title: string;
@@ -134,6 +135,7 @@ export function SlidingPuzzle({
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
   incomingChallengeId?: string;
+  isGuest?: boolean;
 }) {
   const n = gridFor(difficulty);
 
@@ -392,6 +394,7 @@ export function SlidingPuzzle({
             opponentName={challenge.name}
             opponentPoints={challenge.points}
             opponentSeconds={challenge.seconds}
+            showAccountCta={isGuest}
           />
         </div>
       )}
