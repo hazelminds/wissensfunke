@@ -24,14 +24,14 @@ function buildChallengeEmailHtml(opts: {
   seconds: number;
   url: string;
 }): string {
-  const who = opts.fromName.trim() || "Jemand";
+  const who = opts.fromName.trim();
   return `
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f6f5f3;padding:32px 16px;font-family:'Segoe UI',Arial,sans-serif;">
 <tr><td align="center">
 <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;border:1px solid #ececec;">
 <tr><td style="padding:28px 32px;">
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#F5623D,#FA9238);text-align:center;vertical-align:middle;">
+    <td bgcolor="#F5623D" style="width:36px;height:36px;border-radius:10px;background:#F5623D;text-align:center;vertical-align:middle;">
       <span style="color:#ffffff;font-weight:800;font-size:18px;">N</span>
     </td>
     <td style="padding-left:10px;">
@@ -46,7 +46,7 @@ function buildChallengeEmailHtml(opts: {
     <strong>${opts.points} Punkten</strong> in ${fmtTime(opts.seconds)} gelöst — schlägst du das?
   </p>
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td style="border-radius:999px;background:#F5623D;">
+    <td bgcolor="#F5623D" style="border-radius:999px;background:#F5623D;">
       <a href="${opts.url}" style="display:inline-block;padding:14px 32px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">
         Jetzt herausfordern
       </a>
@@ -92,6 +92,12 @@ export async function sendChallengeEmailAction(
   const points = Number(formData.get("points"));
   const seconds = Number(formData.get("seconds"));
 
+  if (!fromName) {
+    return {
+      status: "error",
+      message: "Bitte oben deinen Namen eintragen, damit dein Freund weiß, wer ihn/sie herausfordert.",
+    };
+  }
   if (!toEmail || !EMAIL_RE.test(toEmail)) {
     return { status: "error", message: "Bitte eine gültige E-Mail-Adresse eingeben." };
   }
@@ -110,7 +116,7 @@ export async function sendChallengeEmailAction(
   try {
     await sendTransactionalEmail({
       to: toEmail,
-      subject: `${fromName.trim() || "Jemand"} fordert dich bei "${gameTitle}" heraus!`,
+      subject: `${fromName} fordert dich bei "${gameTitle}" heraus!`,
       html: buildChallengeEmailHtml({ fromName, gameTitle, points, seconds, url }),
     });
   } catch (err) {

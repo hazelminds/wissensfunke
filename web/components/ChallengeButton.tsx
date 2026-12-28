@@ -66,7 +66,8 @@ export function ChallengeButton({
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Dein Name (optional)"
+        placeholder={showEmailForm ? "Dein Name (nötig für E-Mail)" : "Dein Name (optional)"}
+        required={showEmailForm}
         maxLength={24}
         className="hairline w-full max-w-[220px] rounded-full bg-surface px-4 py-2 text-center text-sm text-ink outline-none placeholder:text-muted"
       />
