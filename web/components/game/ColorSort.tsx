@@ -78,6 +78,7 @@ export function ColorSort({
   difficulty = "easy",
   challenge,
   plusActive = false,
+  incomingChallengeId,
 }: {
   slug: string;
   title: string;
@@ -85,6 +86,7 @@ export function ColorSort({
   difficulty?: ColorSortDifficulty;
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
+  incomingChallengeId?: string;
 }) {
   const [puzzle, setPuzzle] = useState<ColorSortPuzzle>(() => generatePuzzle(difficulty));
   const [tubes, setTubes] = useState<number[][]>(() => puzzle.tubes.map((t) => t.slice()));
@@ -130,7 +132,7 @@ export function ColorSort({
     if (!solved) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFinalResult({ points: solveScore, seconds: Math.round(elapsed) });
-    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), moves)
+    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), moves, incomingChallengeId)
       .then((res) => {
         if (res.isNewBest) setNewBest({ points: solveScore, seconds: Math.round(elapsed) });
       })

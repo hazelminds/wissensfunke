@@ -110,6 +110,7 @@ export function ColorConnect({
   difficulty = "easy",
   challenge,
   plusActive = false,
+  incomingChallengeId,
 }: {
   slug: string;
   title: string;
@@ -117,6 +118,7 @@ export function ColorConnect({
   difficulty?: ColorConnectDifficulty;
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
+  incomingChallengeId?: string;
 }) {
   const [puzzle, setPuzzle] = useState(() => generatePuzzle(difficulty));
   const [paths, setPaths] = useState<number[][]>(() => puzzle.dots.map(() => []));
@@ -174,7 +176,7 @@ export function ColorConnect({
     if (!solved) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFinalResult({ points: solveScore, seconds: Math.round(elapsed) });
-    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), moves)
+    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), moves, incomingChallengeId)
       .then((res) => {
         if (res.isNewBest) setNewBest({ points: solveScore, seconds: Math.round(elapsed) });
       })

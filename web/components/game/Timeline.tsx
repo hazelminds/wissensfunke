@@ -47,6 +47,7 @@ export function Timeline({
   difficulty = "easy",
   challenge,
   plusActive = false,
+  incomingChallengeId,
 }: {
   slug: string;
   title: string;
@@ -54,6 +55,7 @@ export function Timeline({
   difficulty?: TimelineDifficulty;
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
+  incomingChallengeId?: string;
 }) {
   const [round, setRound] = useState(() => generateRound(difficulty));
   // Aufsteigend sortiert (ältestes zuerst) -- Darstellung dreht das für die
@@ -100,7 +102,7 @@ export function Timeline({
     recordDailyCompletion();
     recordServerStreakCompletion().catch(() => null);
     logGameEventAction(slug, "completed").catch(() => null);
-    submitScoreAction("puzzle", slug, roundScore, Math.round(elapsed), correctCount)
+    submitScoreAction("puzzle", slug, roundScore, Math.round(elapsed), correctCount, incomingChallengeId)
       .then((res) => {
         if (res.isNewBest) setNewBest({ points: roundScore, seconds: Math.round(elapsed) });
       })

@@ -42,6 +42,7 @@ export function QuizPlayer({
   plusActive = false,
   challenge,
   challengeQuestionIndices,
+  incomingChallengeId,
 }: {
   quiz: QuizDefinition;
   initiallyUnlocked: boolean;
@@ -56,6 +57,7 @@ export function QuizPlayer({
    * gesetzt und schon serverseitig validiert (siehe decodeQuestionIndices),
    * nur für die allererste Runde nach dem Landen über den Link relevant. */
   challengeQuestionIndices?: number[] | null;
+  incomingChallengeId?: string;
 }) {
   const [screen, setScreen] = useState<Screen>("start");
   const [current, setCurrent] = useState(0);
@@ -212,7 +214,7 @@ export function QuizPlayer({
       const timeSeconds = Math.round((Date.now() - startTimeRef.current) / 1000);
       const points = Math.round((finalScore / roundQuestions.length) * 500);
       setFinalResult({ points, timeSeconds });
-      submitScoreAction("quiz", quiz.slug, points, timeSeconds, null)
+      submitScoreAction("quiz", quiz.slug, points, timeSeconds, null, incomingChallengeId)
         .then((result) => {
           if (result.isNewBest) setNewBest({ points, timeSeconds });
         })

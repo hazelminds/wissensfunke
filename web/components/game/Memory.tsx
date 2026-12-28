@@ -42,6 +42,7 @@ export function Memory({
   difficulty = "easy",
   challenge,
   plusActive = false,
+  incomingChallengeId,
 }: {
   slug: string;
   title: string;
@@ -49,6 +50,7 @@ export function Memory({
   difficulty?: MemoryDifficulty;
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
+  incomingChallengeId?: string;
 }) {
   // Leer starten statt mit generateMemoryBoard() zu initialisieren: die Mischung
   // ist zufällig, würde also bei SSR und Hydration je einmal unterschiedlich
@@ -111,7 +113,7 @@ export function Memory({
     if (!solved) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFinalResult({ points: solveScore, seconds: Math.round(elapsed) });
-    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), moves)
+    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), moves, incomingChallengeId)
       .then((res) => {
         if (res.isNewBest) setNewBest({ points: solveScore, seconds: Math.round(elapsed) });
       })

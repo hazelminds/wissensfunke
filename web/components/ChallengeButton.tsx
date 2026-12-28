@@ -35,6 +35,14 @@ export function ChallengeButton({
   const [copied, setCopied] = useState(false);
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [emailState, emailAction, emailPending] = useActionState(sendChallengeEmailAction, initialEmailState);
+  // Einmal pro Komponenten-Instanz erzeugt (nicht bei jedem Render neu) --
+  // reist im Link mit (`cid`-Parameter) und landet in derselben Form auch
+  // als verstecktes Feld, damit submitScoreAction später beim Abschluss der
+  // Gegenseite genau diese Herausforderung wiederfindet und die
+  // Benachrichtigung auslöst. Nur die E-Mail-Variante kriegt eine ID -- der
+  // reine Teilen-Link oben bleibt unverändert, da niemand benachrichtigt
+  // werden muss, wenn per WhatsApp/Kopieren geteilt wird.
+  const [challengeId] = useState(() => (typeof crypto !== "undefined" ? crypto.randomUUID() : ""));
 
   async function challenge() {
     const trimmedName = name.trim();
@@ -105,9 +113,14 @@ export function ChallengeButton({
         >
           <input type="hidden" name="fromName" value={name} />
           <input type="hidden" name="gameTitle" value={shareTitle} />
-          <input type="hidden" name="url" value={buildUrl(name.trim())} />
+          <input
+            type="hidden"
+            name="url"
+            value={`${buildUrl(name.trim())}&cid=${encodeURIComponent(challengeId)}`}
+          />
           <input type="hidden" name="points" value={points} />
           <input type="hidden" name="seconds" value={seconds} />
+          <input type="hidden" name="challengeId" value={challengeId} />
           {nameInput}
           <input
             type="email"

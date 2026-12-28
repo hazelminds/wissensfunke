@@ -2,7 +2,12 @@
 
 import { getCurrentUser } from "@/lib/auth";
 import { sendTransactionalEmail, EmailNotConfiguredError } from "@/lib/email";
-import { countTodaysChallengeEmails, recordChallengeEmail, MAX_CHALLENGE_EMAILS_PER_DAY } from "@/lib/challengeEmails";
+import {
+  countTodaysChallengeEmails,
+  recordChallengeEmail,
+  completeChallenge,
+  MAX_CHALLENGE_EMAILS_PER_DAY,
+} from "@/lib/challengeEmails";
 
 export interface ChallengeEmailState {
   status: "idle" | "sent" | "error";
@@ -91,6 +96,7 @@ export async function sendChallengeEmailAction(
   const url = String(formData.get("url") ?? "").trim();
   const points = Number(formData.get("points"));
   const seconds = Number(formData.get("seconds"));
+  const challengeId = String(formData.get("challengeId") ?? "").trim();
 
   if (!fromName) {
     return {
@@ -101,7 +107,7 @@ export async function sendChallengeEmailAction(
   if (!toEmail || !EMAIL_RE.test(toEmail)) {
     return { status: "error", message: "Bitte eine gültige E-Mail-Adresse eingeben." };
   }
-  if (!gameTitle || !url || !Number.isFinite(points) || !Number.isFinite(seconds)) {
+  if (!gameTitle || !url || !challengeId || !Number.isFinite(points) || !Number.isFinite(seconds)) {
     return { status: "error", message: "Da ist etwas schiefgelaufen. Bitte nochmal versuchen." };
   }
 
@@ -126,6 +132,99 @@ export async function sendChallengeEmailAction(
     return { status: "error", message: "Versand fehlgeschlagen. Bitte später nochmal versuchen." };
   }
 
-  await recordChallengeEmail(user.id, toEmail);
+  await recordChallengeEmail({
+    challengeId,
+    userId: user.id,
+    toEmail,
+    gameTitle,
+    fromName,
+    fromEmail: user.email ?? "",
+    challengerPoints: points,
+    challengerSeconds: seconds,
+  });
   return { status: "sent", message: toEmail };
+}
+
+function buildChallengeAcceptedEmailHtml(opts: {
+  toEmail: string;
+  gameTitle: string;
+  challengerPoints: number;
+  challengerSeconds: number;
+  opponentPoints: number;
+  opponentSeconds: number;
+}): string {
+  const won = opts.challengerPoints >= opts.opponentPoints;
+  return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f6f5f3;padding:32px 16px;font-family:'Segoe UI',Arial,sans-serif;">
+<tr><td align="center">
+<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;border:1px solid #ececec;">
+<tr><td style="padding:28px 32px;">
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+    <td bgcolor="#F5623D" style="width:36px;height:36px;border-radius:10px;background:#F5623D;text-align:center;vertical-align:middle;">
+      <span style="color:#ffffff;font-weight:800;font-size:18px;">N</span>
+    </td>
+    <td style="padding-left:10px;">
+      <span style="font-size:19px;font-weight:800;color:#1a1a1a;letter-spacing:-0.02em;">Noggl</span>
+    </td>
+  </tr></table>
+</td></tr>
+<tr><td style="padding:0 32px 32px;">
+  <h1 style="margin:8px 0 16px;font-size:20px;color:#1a1a1a;">Deine Herausforderung wurde angenommen!</h1>
+  <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#444444;">
+    <strong>${escapeHtml(opts.toEmail)}</strong> hat bei <strong>${escapeHtml(opts.gameTitle)}</strong>
+    <strong>${opts.opponentPoints} Punkte</strong> in ${fmtTime(opts.opponentSeconds)} erreicht.
+  </p>
+  <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#444444;">
+    Du hattest <strong>${opts.challengerPoints} Punkte</strong> in ${fmtTime(opts.challengerSeconds)} --
+    ${won ? "du liegst vorn! 🏆" : "diesmal hat's nicht gereicht. Nächste Runde?"}
+  </p>
+</td></tr>
+<tr><td style="padding:16px 32px;border-top:1px solid #ececec;">
+  <p style="margin:0 0 4px;font-size:12px;color:#aaaaaa;">
+    Hazelminds Communications Pte. Ltd. · 1 North Bridge Road, #B1-35, High Street Centre, Singapore 179094
+  </p>
+  <p style="margin:0;font-size:12px;">
+    <a href="https://noggl.games/rechtliches/impressum" style="color:#aaaaaa;">Impressum</a>
+    &nbsp;·&nbsp;
+    <a href="https://noggl.games/rechtliches/datenschutz" style="color:#aaaaaa;">Datenschutz</a>
+  </p>
+</td></tr>
+</table>
+</td></tr>
+</table>`;
+}
+
+/**
+ * Wird von submitScoreAction aufgerufen, wenn eine abgeschlossene Runde zu
+ * einer per E-Mail verschickten Herausforderung gehört (`challengeId` kommt
+ * dann aus dem `cid`-Link-Parameter) -- UNABHÄNGIG davon, ob die
+ * herausgeforderte Person selbst eingeloggt ist oder als Gast spielt
+ * (genau das ist ja der Punkt: auch Gäste sollen die Herausforderung
+ * annehmen können). Verschluckt jeden Fehler, damit ein Mail-Problem nie
+ * den Spielfluss der herausgeforderten Person stört.
+ */
+export async function maybeCompleteChallenge(
+  challengeId: string,
+  opponentPoints: number,
+  opponentSeconds: number,
+): Promise<void> {
+  try {
+    const row = await completeChallenge(challengeId, opponentPoints, opponentSeconds);
+    if (!row) return; // unbekannte ID oder schon abgeschlossen -- nichts zu tun
+    await sendTransactionalEmail({
+      to: row.fromEmail,
+      subject: `${row.sentToEmail} hat deine Herausforderung angenommen!`,
+      html: buildChallengeAcceptedEmailHtml({
+        toEmail: row.sentToEmail,
+        gameTitle: row.gameTitle,
+        challengerPoints: row.challengerPoints,
+        challengerSeconds: row.challengerSeconds,
+        opponentPoints,
+        opponentSeconds,
+      }),
+    });
+  } catch {
+    // Benachrichtigung ist nice-to-have, nie blockierend fürs Spielerlebnis
+    // der herausgeforderten Person.
+  }
 }

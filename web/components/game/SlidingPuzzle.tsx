@@ -125,6 +125,7 @@ export function SlidingPuzzle({
   difficulty = "easy",
   challenge,
   plusActive = false,
+  incomingChallengeId,
 }: {
   slug: string;
   title: string;
@@ -132,6 +133,7 @@ export function SlidingPuzzle({
   difficulty?: Difficulty;
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
+  incomingChallengeId?: string;
 }) {
   const n = gridFor(difficulty);
 
@@ -183,7 +185,7 @@ export function SlidingPuzzle({
     if (!solved) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFinalResult({ points: solveScore, seconds: Math.round(elapsed) });
-    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), moves)
+    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), moves, incomingChallengeId)
       .then((res) => {
         if (res.isNewBest) setNewBest({ points: solveScore, seconds: Math.round(elapsed) });
       })

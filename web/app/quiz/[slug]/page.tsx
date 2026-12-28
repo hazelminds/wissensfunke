@@ -57,6 +57,7 @@ export default async function QuizPage({
     challenge?: string;
     pts?: string;
     zeit?: string;
+    cid?: string;
   }>;
 }) {
   const { slug } = await params;
@@ -70,6 +71,7 @@ export default async function QuizPage({
     challenge,
     pts,
     zeit,
+    cid,
   } = await searchParams;
 
   const game = games.find((g) => g.slug === slug);
@@ -122,6 +124,7 @@ export default async function QuizPage({
           challenge={challenge}
           challengePts={pts}
           challengeZeit={zeit}
+          incomingChallengeId={cid}
         />
       </main>
     </div>
@@ -140,6 +143,7 @@ async function QuizContent({
   challenge,
   challengePts,
   challengeZeit,
+  incomingChallengeId,
 }: {
   slug: string;
   game: (typeof games)[number];
@@ -152,6 +156,7 @@ async function QuizContent({
   challenge?: string;
   challengePts?: string;
   challengeZeit?: string;
+  incomingChallengeId?: string;
 }) {
   // Einziger wirklich unbegrenzter Anker: das Tagesrätsel. Alles andere,
   // inklusive Tages-Mini-Quiz und "Wer bin ich? · Leicht", zählt zu den
@@ -207,6 +212,7 @@ async function QuizContent({
           difficulty={game.difficulty}
           challenge={challengeInfo}
           plusActive={plusActive}
+          incomingChallengeId={incomingChallengeId}
         />
       </DailyCapGate>
     );
@@ -222,6 +228,7 @@ async function QuizContent({
           difficulty={game.difficulty}
           challenge={challengeInfo}
           plusActive={plusActive}
+          incomingChallengeId={incomingChallengeId}
         />
       </DailyCapGate>
     );
@@ -237,6 +244,7 @@ async function QuizContent({
           difficulty={game.difficulty}
           challenge={challengeInfo}
           plusActive={plusActive}
+          incomingChallengeId={incomingChallengeId}
         />
       </DailyCapGate>
     );
@@ -252,6 +260,7 @@ async function QuizContent({
           difficulty={game.difficulty}
           challenge={challengeInfo}
           plusActive={plusActive}
+          incomingChallengeId={incomingChallengeId}
         />
       </DailyCapGate>
     );
@@ -267,6 +276,7 @@ async function QuizContent({
           difficulty={game.difficulty}
           challenge={challengeInfo}
           plusActive={plusActive}
+          incomingChallengeId={incomingChallengeId}
         />
       </DailyCapGate>
     );
@@ -282,6 +292,7 @@ async function QuizContent({
           difficulty={game.difficulty}
           challenge={challengeInfo}
           plusActive={plusActive}
+          incomingChallengeId={incomingChallengeId}
         />
       </DailyCapGate>
     );
@@ -324,6 +335,7 @@ async function QuizContent({
           pendingSeenKeys={pendingSeenKeys}
           challenge={challengedPuzzle ? challengeInfo : null}
           plusActive={plusActive}
+          incomingChallengeId={incomingChallengeId}
         />
       </DailyCapGate>
     );
@@ -429,6 +441,7 @@ async function QuizContent({
           plusActive={plusActive}
           challenge={challengeQuestionIndices ? challengeInfo : null}
           challengeQuestionIndices={challengeQuestionIndices}
+          incomingChallengeId={incomingChallengeId}
         />
       </DailyCapGate>
     );

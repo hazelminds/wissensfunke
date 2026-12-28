@@ -54,6 +54,7 @@ export function Sudoku({
   difficulty = "easy",
   challenge,
   plusActive = false,
+  incomingChallengeId,
 }: {
   slug: string;
   title: string;
@@ -61,6 +62,7 @@ export function Sudoku({
   difficulty?: SudokuDifficulty;
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
+  incomingChallengeId?: string;
 }) {
   const [puzzle, setPuzzle] = useState<SudokuPuzzle>(() => generatePuzzle(difficulty));
   const [grid, setGrid] = useState<number[]>(() => puzzle.puzzle.slice());
@@ -101,7 +103,7 @@ export function Sudoku({
     if (!solved) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFinalResult({ points: solveScore, seconds: Math.round(elapsed) });
-    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), mistakes)
+    submitScoreAction("puzzle", slug, solveScore, Math.round(elapsed), mistakes, incomingChallengeId)
       .then((res) => {
         if (res.isNewBest) setNewBest({ points: solveScore, seconds: Math.round(elapsed) });
       })

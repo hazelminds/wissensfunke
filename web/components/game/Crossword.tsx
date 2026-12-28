@@ -52,6 +52,7 @@ export function Crossword({
   pendingSeenKeys,
   challenge,
   plusActive = false,
+  incomingChallengeId,
 }: {
   slug: string;
   title: string;
@@ -59,6 +60,7 @@ export function Crossword({
   pendingSeenKeys?: string[];
   challenge?: ChallengeInfo | null;
   plusActive?: boolean;
+  incomingChallengeId?: string;
 }) {
   const index = useMemo(() => buildIndex(puzzle), [puzzle]);
   // Feste 22px passen fürs 13x13-Leicht-Raster auf ein Mobil-Display, aber
@@ -162,7 +164,7 @@ export function Crossword({
     const elapsedSeconds = Math.round((Date.now() - startTimeRef.current) / 1000);
     const points = Math.max(100, 1000 - elapsedSeconds * 2);
     setResult({ points, seconds: elapsedSeconds });
-    submitScoreAction("puzzle", slug, points, elapsedSeconds, null)
+    submitScoreAction("puzzle", slug, points, elapsedSeconds, null, incomingChallengeId)
       .then((res) => {
         if (res.isNewBest) setNewBest({ points, seconds: elapsedSeconds });
       })
