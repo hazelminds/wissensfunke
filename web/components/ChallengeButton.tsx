@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Check, Mail, Swords } from "lucide-react";
 import { sendChallengeEmailAction, type ChallengeEmailState } from "@/lib/actions/challenge";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 const initialEmailState: ChallengeEmailState = { status: "idle" };
 
@@ -129,6 +130,7 @@ export function ChallengeButton({
             placeholder="E-Mail deines Freundes"
             className="hairline w-full rounded-full bg-surface px-4 py-2 text-center text-sm text-ink outline-none placeholder:text-muted"
           />
+          <TurnstileWidget />
           {emailState.status === "error" && (
             <p className="text-center text-[12px] font-semibold text-red-dark">{emailState.message}</p>
           )}

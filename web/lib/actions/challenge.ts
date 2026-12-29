@@ -1,7 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { sendTransactionalEmail, EmailNotConfiguredError } from "@/lib/email";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import {
   countTodaysChallengeEmails,
   recordChallengeEmail,
@@ -109,6 +111,17 @@ export async function sendChallengeEmailAction(
   }
   if (!gameTitle || !url || !challengeId || !Number.isFinite(points) || !Number.isFinite(seconds)) {
     return { status: "error", message: "Da ist etwas schiefgelaufen. Bitte nochmal versuchen." };
+  }
+
+  // Zusätzliche Bot-Hürde (Cloudflare Turnstile) -- neben Login-Pflicht und
+  // Tageslimit, nicht anstelle davon.
+  const turnstileToken = String(formData.get("cf-turnstile-response") ?? "");
+  const h = await headers();
+  const forwardedFor = h.get("x-forwarded-for");
+  const remoteIp = forwardedFor ? forwardedFor.split(",")[0].trim() : (h.get("x-real-ip") ?? undefined);
+  const captchaOk = await verifyTurnstileToken(turnstileToken, remoteIp ?? undefined);
+  if (!captchaOk) {
+    return { status: "error", message: "Sicherheitsprüfung fehlgeschlagen. Bitte nochmal versuchen." };
   }
 
   const sentToday = await countTodaysChallengeEmails(user.id);
