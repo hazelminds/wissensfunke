@@ -130,7 +130,7 @@ export function ChallengeButton({
             placeholder="E-Mail deines Freundes"
             className="hairline w-full rounded-full bg-surface px-4 py-2 text-center text-sm text-ink outline-none placeholder:text-muted"
           />
-          <TurnstileWidget />
+          <TurnstileWidget size="compact" />
           {emailState.status === "error" && (
             <p className="text-center text-[12px] font-semibold text-red-dark">{emailState.message}</p>
           )}

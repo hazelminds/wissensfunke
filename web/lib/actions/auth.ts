@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/auth";
 import { isEmailBanned } from "@/lib/userStatus";
+import { verifyTurnstileFromFormData } from "@/lib/turnstile";
+
+const CAPTCHA_FAILED_MESSAGE = "Sicherheitsprüfung fehlgeschlagen. Bitte nochmal versuchen.";
 
 const BANNED_MESSAGE = "Dieses Konto wurde gesperrt. Bei Fragen wende dich an den Support.";
 
@@ -27,6 +30,12 @@ export async function signInWithMagicLink(
   const email = String(formData.get("email") ?? "").trim();
   if (!email || !email.includes("@")) {
     return { status: "error", message: "Bitte eine gültige E-Mail-Adresse eingeben." };
+  }
+  // Bot-Hürde: dieser Flow verschickt eine Mail an eine beliebige Adresse
+  // (und legt dabei sogar automatisch ein Konto an) -- ohne das wäre das
+  // ein offenes Einfallstor, fremde Adressen mit Mails zuzuspammen.
+  if (!(await verifyTurnstileFromFormData(formData))) {
+    return { status: "error", message: CAPTCHA_FAILED_MESSAGE };
   }
 
   const supabase = await createClient();
@@ -105,6 +114,11 @@ export async function signUpWithPassword(
   if (password !== passwordConfirm) {
     return { status: "error", message: "Die Passwörter stimmen nicht überein." };
   }
+  // Bot-Hürde: verschickt eine Bestätigungsmail an eine beliebige Adresse
+  // und legt ein neues Konto an.
+  if (!(await verifyTurnstileFromFormData(formData))) {
+    return { status: "error", message: CAPTCHA_FAILED_MESSAGE };
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -143,6 +157,11 @@ export async function requestPasswordReset(
   const email = String(formData.get("email") ?? "").trim();
   if (!email || !email.includes("@")) {
     return { status: "error", message: "Bitte eine gültige E-Mail-Adresse eingeben." };
+  }
+  // Bot-Hürde: ließe sich sonst nutzen, um beliebigen (auch fremden,
+  // bereits registrierten) Adressen wiederholt Reset-Mails zu schicken.
+  if (!(await verifyTurnstileFromFormData(formData))) {
+    return { status: "error", message: CAPTCHA_FAILED_MESSAGE };
   }
 
   const supabase = await createClient();

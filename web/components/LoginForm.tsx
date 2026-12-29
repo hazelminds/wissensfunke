@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signInWithMagicLink, type MagicLinkState } from "@/lib/actions/auth";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 const initialState: MagicLinkState = { status: "idle" };
 
@@ -33,6 +34,7 @@ export function LoginForm() {
           className="rounded-xl border-2 border-line bg-surface px-4 py-3 text-[15px] text-ink outline-none focus:border-primary"
         />
       </label>
+      <TurnstileWidget />
       {state.status === "error" && (
         <p className="text-[13px] font-semibold text-red-dark">{state.message}</p>
       )}
