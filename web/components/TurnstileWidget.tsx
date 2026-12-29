@@ -19,7 +19,9 @@ export function TurnstileWidget() {
   return (
     <>
       <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" async defer />
-      <div className="cf-turnstile" data-sitekey={siteKey} data-theme="dark" />
+      {/* "compact" (~130px breit) statt der Standardgröße (~300px breit) --
+          passt sonst nicht in den schmalen Herausforderungs-Kasten (220px). */}
+      <div className="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-size="compact" />
     </>
   );
 }
