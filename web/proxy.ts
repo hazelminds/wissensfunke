@@ -7,7 +7,21 @@ import { NextResponse, type NextRequest } from "next/server";
  * identisches Verhalten). Ohne konfiguriertes Supabase-Projekt ein No-Op,
  * damit die App auch ohne Auth-Setup normal läuft.
  */
+// Die alte Vercel-Standardadresse von vor dem Umzug auf noggl.games --
+// leitet dauerhaft weiter, damit niemand versehentlich auf der alten
+// Adresse landet (Preview-Deployments haben andere *.vercel.app-Hosts
+// und sind davon nicht betroffen, nur dieser exakte Hostname).
+const OLD_HOST = "wissensfunke.vercel.app";
+
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.hostname === OLD_HOST) {
+    const url = request.nextUrl.clone();
+    url.protocol = "https";
+    url.hostname = "noggl.games";
+    url.port = "";
+    return NextResponse.redirect(url, 308);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
