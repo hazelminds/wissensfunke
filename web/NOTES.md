@@ -66,7 +66,11 @@ Folgende Punkte kann nur Tania selbst prüfen (Dashboard-Einstellungen, kein Cod
 **bei Gelegenheit, spätestens aber zusammen mit dem Umzug auf noggl.games aktiv ansprechen:**
 
 - **Supabase → Authentication → Policies:** "Leaked password protection" (prüft neue Passwörter
-  gegen bekannte Datenlecks) aktivieren, falls noch nicht an.
+  gegen bekannte Datenlecks) aktivieren, falls noch nicht an. **Status (Dez 2026): geht nicht,
+  braucht Supabase Pro-Plan (aktuell Free).** Tania hat bewusst entschieden, das erstmal
+  zurückzustellen, bis erste Umsätze da sind, und dann nochmal zu überlegen -- kein Blocker,
+  da Mindestlänge 8 + Cloudflare Turnstile (Captcha auf Registrierung/Login/Reset/Challenge-Mail)
+  schon andere Schutzschichten sind.
 - **Supabase → Authentication → Rate Limits:** Standardwerte für E-Mail-Versand (Magic Link/
   Passwort-Reset) reichen meist, aber einmal gegenchecken -- verhindert, dass jemand ein fremdes
   Postfach mit Anmelde-Mails flutet.
