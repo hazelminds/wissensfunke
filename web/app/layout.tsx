@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PlusModalProvider } from "@/components/PlusModalProvider";
 import { PageViewTracker } from "@/components/PageViewTracker";
+import { getCurrentUser } from "@/lib/auth";
 import "./globals.css";
 
 /** Base44-Vorbild nutzt exakt diese beiden Google Fonts -- 1:1 übernommen. */
@@ -30,11 +31,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const user = await getCurrentUser();
   return (
     <html lang="de" className={`${plusJakarta.variable} ${inter.variable}`}>
       <body className="min-h-screen font-body antialiased">
-        <PlusModalProvider>
+        <PlusModalProvider isLoggedIn={Boolean(user)}>
           <PageViewTracker />
           {children}
           <SiteFooter />

@@ -10,8 +10,16 @@ interface PlusModalContextValue {
 const PlusModalContext = createContext<PlusModalContextValue | null>(null);
 
 /** Einmal in app/layout.tsx montiert -- macht "Plus entdecken" von überall im
- * Baum aufrufbar, ohne href="/konto"-Umwege oder Prop-Drilling. */
-export function PlusModalProvider({ children }: { children: React.ReactNode }) {
+ * Baum aufrufbar, ohne href="/konto"-Umwege oder Prop-Drilling.
+ * `isLoggedIn` kommt serverseitig aus app/layout.tsx -- entscheidet, ob das
+ * Modal vor dem Kauf noch den Konto-Schritt dazwischenschaltet. */
+export function PlusModalProvider({
+  children,
+  isLoggedIn = false,
+}: {
+  children: React.ReactNode;
+  isLoggedIn?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const openPlusModal = useCallback(() => setOpen(true), []);
   const value = useMemo(() => ({ openPlusModal }), [openPlusModal]);
@@ -19,7 +27,7 @@ export function PlusModalProvider({ children }: { children: React.ReactNode }) {
   return (
     <PlusModalContext.Provider value={value}>
       {children}
-      <PlusModal open={open} onClose={() => setOpen(false)} />
+      <PlusModal open={open} onClose={() => setOpen(false)} isLoggedIn={isLoggedIn} />
     </PlusModalContext.Provider>
   );
 }

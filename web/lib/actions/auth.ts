@@ -54,12 +54,17 @@ export async function signInWithMagicLink(
 }
 
 export interface PasswordFormState {
-  status: "idle" | "error";
+  status: "idle" | "error" | "success";
   message?: string;
 }
 
 /** Passwort-Login -- Fallback für den Fall, dass Magic-Link-Mails gerade
- * nicht ankommen (kein E-Mail-Roundtrip beim Anmelden nötig). */
+ * nicht ankommen (kein E-Mail-Roundtrip beim Anmelden nötig).
+ *
+ * Normalerweise wird nach Erfolg zur Startseite weitergeleitet -- außer ein
+ * verstecktes `redirectTo=""`-Feld sagt "bitte nicht", z. B. wenn das
+ * Formular innerhalb eines Popups (Plus-Kauf-Flow) läuft und selbst
+ * entscheiden will, wie es nach dem Login weitergeht. */
 export async function signInWithPassword(
   _prevState: PasswordFormState,
   formData: FormData,
@@ -82,17 +87,26 @@ export async function signInWithPassword(
     }
     return { status: "error", message: "E-Mail oder Passwort ist falsch." };
   }
+  if (formData.get("redirectTo") === "") {
+    return { status: "success" };
+  }
   redirect("/");
 }
 
 export interface RegisterState {
-  status: "idle" | "sent" | "error";
+  status: "idle" | "sent" | "error" | "registered";
   message?: string;
 }
 
 /** Konto mit Passwort anlegen. Falls "Confirm email" in Supabase aktiv ist,
  * kommt trotzdem eine Bestätigungsmail -- der Passwort-Login als solcher
- * braucht danach aber keine Mail mehr. */
+ * braucht danach aber keine Mail mehr.
+ *
+ * Normalerweise wird bei sofortiger Session (kein Mail-Bestätigungszwang)
+ * zur Startseite weitergeleitet -- außer ein verstecktes `redirectTo=""`-
+ * Feld sagt "bitte nicht" (siehe signInWithPassword). Dann gibt's
+ * stattdessen den Status "registered" zurück, den der Aufrufer selbst
+ * behandelt. */
 export async function signUpWithPassword(
   _prevState: RegisterState,
   formData: FormData,
@@ -136,6 +150,9 @@ export async function signUpWithPassword(
     return { status: "error", message: "Für diese E-Mail existiert schon ein Konto." };
   }
   if (data.session) {
+    if (formData.get("redirectTo") === "") {
+      return { status: "registered", message: email };
+    }
     redirect("/");
   }
   return { status: "sent", message: email };
